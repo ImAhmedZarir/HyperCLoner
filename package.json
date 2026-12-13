@@ -4,7 +4,8 @@
   "description": "Self-hosted streaming website cloner with deep asset rewriting, live preview, and ZIP export",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "npx playwright-core install chromium"
   },
   "dependencies": {
     "archiver": "^7.0.1",

@@ -32,14 +32,19 @@ const DEFAULT_HEADERS = {
 
 async function fetchPageWithBrowser(url, baseOrigin, jobDir, urlMap, saveFile, options = {}) {
   let browser;
-  for (const channel of ['msedge', 'chrome']) {
+  const launchAttempts = [
+    { headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] },
+    { channel: 'msedge', headless: true },
+    { channel: 'chrome', headless: true },
+  ];
+  for (const opts of launchAttempts) {
     try {
-      browser = await chromium.launch({ channel, headless: true });
+      browser = await chromium.launch(opts);
       break;
     } catch {}
   }
   if (!browser) {
-    throw new Error('No Chromium-based browser (Edge/Chrome) found for fallback.');
+    throw new Error('No Chromium-based browser (Playwright/Edge/Chrome) found.');
   }
   const captured = { css: 0, js: 0, assets: 0 };
   try {
