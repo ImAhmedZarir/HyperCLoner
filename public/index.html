@@ -475,6 +475,9 @@
             <button class="btn btn-ghost active" data-vp="100%">Desktop</button>
             <button class="btn btn-ghost" data-vp="768px">Tablet</button>
             <button class="btn btn-ghost" data-vp="375px">Mobile</button>
+            <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;color:var(--muted);cursor:pointer;margin:0 0.25rem;">
+              <input type="checkbox" id="runJsToggle" checked /> Run JS
+            </label>
             <a id="openTabBtn" class="btn btn-ghost" target="_blank">Open in Browser</a>
             <button id="copyHtmlBtn" class="btn btn-ghost">Copy Code</button>
             <a id="downloadZipBtn" class="btn" download>Download ZIP</a>
@@ -515,6 +518,16 @@
     const codeContent = document.getElementById('codeContent');
     const viewer = document.getElementById('viewer');
     const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+    const runJsToggle = document.getElementById('runJsToggle');
+
+    runJsToggle.onchange = () => {
+      if (runJsToggle.checked) {
+        previewFrame.removeAttribute('sandbox');
+      } else {
+        previewFrame.setAttribute('sandbox', 'allow-same-origin');
+      }
+      if (previewFrame.src) previewFrame.src = previewFrame.src;
+    };
 
     let currentJobId = null;
 

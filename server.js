@@ -460,18 +460,29 @@ app.post('/api/clone-stream', async (req, res) => {
       });
     }
 
-    // Phase 3: Download JS
+    // Phase 3: Download JS (including ES module relative imports)
     const jsList = Array.from(jsQueue);
+    const importRegex = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+\.js)['"]/g;
     for (let i = 0; i < jsList.length; i++) {
       const jsUrl = jsList[i];
       try {
         const r = await fetchWithTimeout(jsUrl, 12000);
         if (!r.ok) continue;
-        const buf = Buffer.from(await r.arrayBuffer());
+        const text = await r.text();
         const localPath = urlToLocalPath(jsUrl, baseOrigin, 'application/javascript');
         urlMap.set(jsUrl, localPath);
-        saveFile(localPath, buf);
+        saveFile(localPath, Buffer.from(text, 'utf8'));
         jsCount++;
+        let m;
+        while ((m = importRegex.exec(text)) !== null) {
+          try {
+            const depUrl = new URL(m[1], jsUrl).href;
+            if (!jsQueue.has(depUrl)) {
+              jsQueue.add(depUrl);
+              jsList.push(depUrl);
+            }
+          } catch {}
+        }
       } catch {}
       send({
         type: 'progress',
