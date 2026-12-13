@@ -368,7 +368,7 @@ app.post('/api/clone-stream', async (req, res) => {
           const href = $(el).attr('href');
           if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
           try {
-            const abs = new URL(href, response.url || url);
+            const abs = new URL(href, finalUrl);
             abs.hash = '';
             if (abs.origin === baseOrigin && !visitedPages.has(abs.href)) {
               pageQueue.push({ url: abs.href, depth: depth + 1 });
@@ -383,18 +383,18 @@ app.post('/api/clone-stream', async (req, res) => {
           const href = $(el).attr('href');
           if (!href) return;
           try {
-            cssQueue.add(new URL(href, response.url || url).href);
+            cssQueue.add(new URL(href, finalUrl).href);
           } catch {}
         });
       }
 
-      // Discover JS
+      // Discover JS (including modulepreload / preload as=script)
       if (includeScripts) {
-        $('script[src]').each((_, el) => {
-          const src = $(el).attr('src');
+        $('script[src], link[rel="modulepreload"][href], link[rel="preload"][as="script"][href]').each((_, el) => {
+          const src = $(el).attr('src') || $(el).attr('href');
           if (!src) return;
           try {
-            jsQueue.add(new URL(src, response.url || url).href);
+            jsQueue.add(new URL(src, finalUrl).href);
           } catch {}
         });
       }
@@ -405,7 +405,7 @@ app.post('/api/clone-stream', async (req, res) => {
           const raw = $(el).attr('src') || $(el).attr('poster') || $(el).attr('href');
           if (!raw || raw.startsWith('data:') || raw.startsWith('blob:')) return;
           try {
-            assetQueue.add(new URL(raw, response.url || url).href);
+            assetQueue.add(new URL(raw, finalUrl).href);
           } catch {}
         });
         $('img[srcset], source[srcset]').each((_, el) => {
@@ -415,7 +415,7 @@ app.post('/api/clone-stream', async (req, res) => {
             const candidate = part.trim().split(/\s+/)[0];
             if (candidate && !candidate.startsWith('data:')) {
               try {
-                assetQueue.add(new URL(candidate, response.url || url).href);
+                assetQueue.add(new URL(candidate, finalUrl).href);
               } catch {}
             }
           });
