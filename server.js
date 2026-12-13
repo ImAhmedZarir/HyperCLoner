@@ -91,8 +91,8 @@ async function fetchPageWithBrowser(url, baseOrigin, jobDir, urlMap, saveFile, o
       } catch {}
     });
 
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(1500);
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(800);
     const html = await page.content();
     const finalUrl = page.url();
     return { html, finalUrl, captured };
@@ -228,7 +228,7 @@ app.post('/api/clone-stream', async (req, res) => {
     const includeCss = options.includeCss !== false;
     const includeScripts = options.includeScripts !== false;
     const bundleAssets = options.bundleAssets !== false;
-    const browserMode = options.browserMode || 'always'; // 'always' | 'auto' | 'off'
+    const browserMode = options.browserMode || 'auto'; // 'auto' | 'always' | 'off'
     const maxPages = Math.min(Math.max(parseInt(options.maxPages || 15, 10), 1), 100);
     const maxDepth = Math.min(Math.max(parseInt(options.maxDepth || 2, 10), 0), 5);
 
