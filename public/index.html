@@ -381,8 +381,15 @@
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
+      .hero { margin: 2.5rem auto 1.5rem; }
+      body.has-workspace .hero { padding: 0 0.75rem; }
+      .progress-bar-container, .error-banner { margin: 0 0.75rem 0.75rem; }
       .workspace { grid-template-columns: 1fr; height: auto; margin: 0 0.75rem 1rem; }
-      .viewer { grid-template-columns: 1fr; min-height: 480px; }
+      .sidebar { max-height: 220px; border-right: none; border-bottom: 1px solid var(--border); }
+      .viewer { grid-template-columns: 1fr; min-height: 440px; }
+      .code-pane { border-left: none; border-top: 1px solid var(--border); min-height: 280px; }
+      .toolbar { padding: 0.5rem 0.75rem; }
+      .stats-pill { width: 100%; margin-left: 0; margin-top: 0.25rem; }
     }
   </style>
 </head>
