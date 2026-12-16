@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperCLoner — Open Source Website Cloner</title>
+  <meta name="description" content="Self-hosted, streaming full-stack website cloner with Chromium network interception, live preview, and ZIP export. Open source by ImAhmedZarir." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: rgba(16, 16, 20, 0.86);
+      --surface-solid: #101014;
+      --surface-2: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #fafafa;
+      --muted: #8b8d98;
+      --accent: #ffffff;
+      --accent-fg: #000000;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --error: #ef4444;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 85% 90%, rgba(16, 185, 129, 0.07), transparent 70%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { background: var(--surface-hover); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      width: 100%;
+      margin: 5rem auto 3rem;
+      padding: 0 1.25rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 .highlight { color: var(--indigo); }
+
+    .hero p {
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 620px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    .section {
+      padding: 5rem 1.25rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 3rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Install section */
+    .install {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .install h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .install p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    pre {
+      background: #0b0c10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e6e6e6;
+    }
+
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85em;
+      background: var(--surface-2);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--indigo);
+    }
+
+    /* Deploy table */
+    .deploy-table {
+      width: 100%;
+      border-collapse: collapse;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .deploy-table th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .deploy-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .deploy-table td code {
+      background: transparent;
+      color: var(--text);
+      padding: 0;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer a {
+      color: var(--text);
+      text-decoration: none;
+      margin: 0 0.6rem;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg"></div>
+
+  <div class="shell">
+    <nav class="navbar">
+      <a href="#" class="brand">
+        <div class="brand-mark">HC</div>
+        HyperCLoner
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#deploy">Deploy</a>
+        <a href="https://github.com/ImAhmedZarir/HyperCLoner" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="badge"><span></span> Open Source &bull; MIT License</div>
+      <h1>Clone any website.<br><span class="highlight">Self-hosted &amp; streaming.</span></h1>
+      <p>HyperCLoner is an open-source website cloner with Chromium network interception, recursive link rewriting, live split-view preview, and one-click ZIP export.</p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary">Get Started</a>
+        <a href="https://github.com/ImAhmedZarir/HyperCLoner" target="_blank" rel="noopener" class="btn btn-outline">View on GitHub</a>
+      </div>
+    </header>
+
+    <section id="features" class="section">
+      <div class="section-title">Features</div>
+      <div class="section-subtitle">Everything you need to clone, preview, and export websites.</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Dual-Engine Crawler</h3>
+          <p>Browser (Playwright Chromium), Auto fallback, and Fast HTTP-only modes for any site.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Streaming API</h3>
+          <p>Real-time NDJSON progress across initializing, crawling, stylesheets, scripts, assets, and bundling.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🖥️</div>
+          <h3>IDE Workspace</h3>
+          <p>Project Explorer grouped by Pages, Stylesheets, Scripts, and Assets with live preview.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Responsive Preview</h3>
+          <p>Desktop, Tablet, and Mobile viewport toggles with split-view code editor.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3>ZIP Export</h3>
+          <p>Download your entire cloned website as a single ZIP file with one click.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🐳</div>
+          <h3>Docker-Ready</h3>
+          <p>Official Dockerfile for container deployment on any VPS or cloud platform.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="install">
+        <h2>Installation</h2>
+        <p>Clone and run HyperCLoner locally in seconds.</p>
+        <pre><code>git clone https://github.com/ImAhmedZarir/HyperCLoner.git
+cd HyperCLoner
+npm install
+npm start</code></pre>
+        <p>Open <code>http://localhost:3456</code> in your browser.</p>
+      </div>
+    </section>
+
+    <section id="deploy" class="section">
+      <div class="section-title">Free Deployment</div>
+      <div class="section-subtitle">Host HyperCLoner for free on a VPS or cloud platform.</div>
+      <table class="deploy-table">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Oracle Cloud Always Free</strong></td>
+            <td>Up to 4 ARM64 OCPUs + 24 GB RAM free forever. Best for 24/7 long-run.</td>
+          </tr>
+          <tr>
+            <td><strong>Render</strong></td>
+            <td>Free web service. Build: <code>npm install && npx playwright install chromium</code>, Start: <code>npm start</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Koyeb</strong></td>
+            <td>Deploy directly from GitHub with <code>npm start</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="footer">
+      <p>Made with ❤️ by <a href="https://github.com/ImAhmedZarir" target="_blank" rel="noopener">ImAhmedZarir</a> &bull;
+      Licensed under <a href="https://github.com/ImAhmedZarir/HyperCLoner/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a></p>
+    </footer>
+  </div>
+</body>
+</html>
