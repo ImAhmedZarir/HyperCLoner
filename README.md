@@ -1,6 +1,6 @@
 # HyperCLoner
 
-> Self-hosted website cloner. It fetches a page and its assets with Chromium or plain HTTP, rewrites links so the copy works locally, and offers a preview and ZIP export.
+> Self-hosted, streaming full-stack website cloner with Chromium network interception, recursive CSS/HTML link rewriting, live split-view preview, and one-click ZIP export.
 
 [![GitHub stars](https://img.shields.io/github/stars/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/network/members)
@@ -8,39 +8,35 @@
 [![GitHub license](https://img.shields.io/github/license/ImAhmedZarir/HyperCLoner?style=flat-square)](LICENSE)
 [![Open PRs](https://img.shields.io/github/issues-pr/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/pulls)
 
-Project page: https://imahmedzarir.github.io/HyperCLoner/
-
-## Authorized use
-
-Use this tool only on websites you own or have permission to copy — for example, your own sites, staging environments, or pages whose license allows reuse. Copying a site does not transfer any rights in its content, design, or code; copyright and the source site's terms of service still apply to anything you download with it. Do not use it to republish someone else's site, bypass access controls or paywalls, or collect data in ways the source site prohibits. You are responsible for how you use the output.
+🌐 **Live website:** https://imahmedzarir.github.io/HyperCLoner/
 
 ---
 
-## What it does
+## 🚀 What is HyperCLoner?
 
-HyperCLoner is a self-hosted tool that copies a web page and the assets it loads (CSS, JavaScript, images, fonts), rewrites links so the copy works from local files, and lets you preview the result and download it as a ZIP.
+HyperCLoner is an open-source, self-hosted website cloner. Give it a URL and it crawls the page, captures its CSS, JavaScript, images, fonts, and other assets using real Chromium network interception, rewrites all links to work locally, and lets you preview the cloned site in a built-in IDE-style workspace with live split-view and one-click ZIP export.
 
-It has three fetch modes:
+It works as a **dual-engine crawler**:
 
-- **Browser** — Playwright Chromium with `page.on('response')` interception, for pages that need JavaScript to render.
-- **Auto** — plain HTTP `fetch` first, with Chromium fallback on `400/403/429/503`.
-- **Fast HTTP only** — `fetch` + `cheerio`, no browser.
-
----
-
-## Features
-
-- **Streaming NDJSON API** (`POST /api/clone-stream`) — progress events for `initializing`, `crawling`, `stylesheets`, `scripts`, `assets`, and `bundling`.
-- **Three fetch modes** — Browser, Auto, and Fast HTTP only (see above).
-- **File browser** — cloned files grouped by Pages, Stylesheets, Scripts, and Assets.
-- **Split-view preview** — Desktop / Tablet / Mobile viewport widths.
-- **ZIP export** — download the whole clone as one archive.
-- **Dockerfile** included for container deployment.
-- MIT licensed.
+- **Browser engine** — Playwright Chromium with `page.on('response')` interception for dynamic JS/SPA sites.
+- **Auto engine** — Fast HTTP `fetch` with automatic Chromium fallback on `400/403/429/503`.
+- **Fast HTTP only** — Lightweight `fetch` + `cheerio` crawler.
 
 ---
 
-## Installation
+## ✨ Features
+
+- **Streaming NDJSON API** (`POST /api/clone-stream`) — real-time progress across `initializing`, `crawling`, `stylesheets`, `scripts`, `assets`, and `bundling`.
+- **Dual-engine crawler** — Browser (full JS/SPA), Auto (smart fallback), and Fast HTTP-only modes.
+- **IDE workspace** — Project Explorer grouped by Pages, Stylesheets, Scripts, and Assets.
+- **Live split-view preview** — Desktop / Tablet / Mobile viewport toggles.
+- **Code editor** — Copy code and download the whole clone as a ZIP.
+- **Docker-ready** — Official `Dockerfile` for container deployment.
+- **Open source** — MIT licensed, community-driven.
+
+---
+
+## 📦 Installation
 
 ### Requirements
 
@@ -74,7 +70,7 @@ docker run -p 3456:3456 hypercloner
 
 ---
 
-## Usage
+## 🖥️ Usage
 
 Send a cloning job via the streaming API:
 
@@ -88,26 +84,21 @@ The server responds with NDJSON progress events until the clone is bundled and r
 
 ---
 
-## Self-hosting notes
+## 🌍 Deployment (Free Long-Run Hosting)
 
-HyperCLoner is a Node.js + Express server that drives a headless Chromium (Playwright) and writes clones to disk, so it needs a host that can run a long-lived process with a browser binary — a VPS or a container platform, not static-only hosting. The included `Dockerfile` is the simplest way to run it elsewhere:
+HyperCLoner runs Node.js + Express with Playwright (Chromium) and stores clones on disk, so it needs a container/VPS host rather than static-only hosting.
 
-```bash
-docker build -t hypercloner .
-docker run -p 3456:3456 hypercloner
-```
-
-Notes for any deployment:
-
-- Set `PORT` if your host assigns one; the server defaults to `3456`.
-- Clones are stored on local disk under `clones/`, so use a persistent volume if you need them to survive restarts, and clean the directory up periodically.
-- The server has no built-in authentication. Anyone who can reach it can submit URLs for it to fetch. Keep it on a private network, or put it behind your own access control, and do not expose it as a public service. |
+| Platform | Notes |
+|----------|-------|
+| **Oracle Cloud Always Free** | Up to 4 ARM64 OCPUs + 24 GB RAM free forever. Best for 24/7 long-run. |
+| **Render** | Free web service. Connect this repo, build `npm install && npx playwright install chromium`, start `npm start`. |
+| **Koyeb** | Deploy directly from GitHub with `npm start`. |
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+HyperCLoner is an open-source project and we welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, how to report bugs, and how to submit pull requests.
 
 ### Quick start for contributors
 
@@ -126,16 +117,19 @@ npm start
 
 ---
 
-## License
+## 📄 License
 
-MIT — see [LICENSE](LICENSE). The license covers this tool's code, not the content of any site copied with it.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - [Express](https://expressjs.com/)
 - [Playwright](https://playwright.dev/)
 - [Cheerio](https://cheerio.js.org/)
 - [Archiver](https://www.archiverjs.com/)
 
+---
+
+Made with ❤️ by [ImAhmedZarir](https://github.com/ImAhmedZarir)
