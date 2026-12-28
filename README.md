@@ -1,6 +1,6 @@
 # HyperCLoner
 
-> Self-hosted, streaming full-stack website cloner with Chromium network interception, recursive CSS/HTML link rewriting, live split-view preview, and one-click ZIP export.
+> Self-hosted website cloner. It fetches a page and its assets with Chromium or plain HTTP, rewrites links so the copy works locally, and offers a preview and ZIP export.
 
 [![GitHub stars](https://img.shields.io/github/stars/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/network/members)
@@ -8,35 +8,39 @@
 [![GitHub license](https://img.shields.io/github/license/ImAhmedZarir/HyperCLoner?style=flat-square)](LICENSE)
 [![Open PRs](https://img.shields.io/github/issues-pr/ImAhmedZarir/HyperCLoner?style=flat-square)](https://github.com/ImAhmedZarir/HyperCLoner/pulls)
 
-🌐 **Live website:** https://imahmedzarir.github.io/HyperCLoner/
+Project page: https://imahmedzarir.github.io/HyperCLoner/
+
+## Authorized use
+
+Use this tool only on websites you own or have permission to copy — for example, your own sites, staging environments, or pages whose license allows reuse. Copying a site does not transfer any rights in its content, design, or code; copyright and the source site's terms of service still apply to anything you download with it. Do not use it to republish someone else's site, bypass access controls or paywalls, or collect data in ways the source site prohibits. You are responsible for how you use the output.
 
 ---
 
-## 🚀 What is HyperCLoner?
+## What it does
 
-HyperCLoner is an open-source, self-hosted website cloner. Give it a URL and it crawls the page, captures its CSS, JavaScript, images, fonts, and other assets using real Chromium network interception, rewrites all links to work locally, and lets you preview the cloned site in a built-in IDE-style workspace with live split-view and one-click ZIP export.
+HyperCLoner is a self-hosted tool that copies a web page and the assets it loads (CSS, JavaScript, images, fonts), rewrites links so the copy works from local files, and lets you preview the result and download it as a ZIP.
 
-It works as a **dual-engine crawler**:
+It has three fetch modes:
 
-- **Browser engine** — Playwright Chromium with `page.on('response')` interception for dynamic JS/SPA sites.
-- **Auto engine** — Fast HTTP `fetch` with automatic Chromium fallback on `400/403/429/503`.
-- **Fast HTTP only** — Lightweight `fetch` + `cheerio` crawler.
-
----
-
-## ✨ Features
-
-- **Streaming NDJSON API** (`POST /api/clone-stream`) — real-time progress across `initializing`, `crawling`, `stylesheets`, `scripts`, `assets`, and `bundling`.
-- **Dual-engine crawler** — Browser (full JS/SPA), Auto (smart fallback), and Fast HTTP-only modes.
-- **IDE workspace** — Project Explorer grouped by Pages, Stylesheets, Scripts, and Assets.
-- **Live split-view preview** — Desktop / Tablet / Mobile viewport toggles.
-- **Code editor** — Copy code and download the whole clone as a ZIP.
-- **Docker-ready** — Official `Dockerfile` for container deployment.
-- **Open source** — MIT licensed, community-driven.
+- **Browser** — Playwright Chromium with `page.on('response')` interception, for pages that need JavaScript to render.
+- **Auto** — plain HTTP `fetch` first, with Chromium fallback on `400/403/429/503`.
+- **Fast HTTP only** — `fetch` + `cheerio`, no browser.
 
 ---
 
-## 📦 Installation
+## Features
+
+- **Streaming NDJSON API** (`POST /api/clone-stream`) — progress events for `initializing`, `crawling`, `stylesheets`, `scripts`, `assets`, and `bundling`.
+- **Three fetch modes** — Browser, Auto, and Fast HTTP only (see above).
+- **File browser** — cloned files grouped by Pages, Stylesheets, Scripts, and Assets.
+- **Split-view preview** — Desktop / Tablet / Mobile viewport widths.
+- **ZIP export** — download the whole clone as one archive.
+- **Dockerfile** included for container deployment.
+- MIT licensed.
+
+---
+
+## Installation
 
 ### Requirements
 
@@ -70,7 +74,7 @@ docker run -p 3456:3456 hypercloner
 
 ---
 
-## 🖥️ Usage
+## Usage
 
 Send a cloning job via the streaming API:
 
@@ -96,9 +100,9 @@ HyperCLoner runs Node.js + Express with Playwright (Chromium) and stores clones 
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-HyperCLoner is an open-source project and we welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, how to report bugs, and how to submit pull requests.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ### Quick start for contributors
 
@@ -117,19 +121,16 @@ npm start
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE). The license covers this tool's code, not the content of any site copied with it.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Express](https://expressjs.com/)
 - [Playwright](https://playwright.dev/)
 - [Cheerio](https://cheerio.js.org/)
 - [Archiver](https://www.archiverjs.com/)
 
----
-
-Made with ❤️ by [ImAhmedZarir](https://github.com/ImAhmedZarir)
